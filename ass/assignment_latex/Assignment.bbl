@@ -1,0 +1,12 @@
+\begin{thebibliography}{1}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{Chen2015DeepRL}
+Chen, K., Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A.A., Veness, J., Bellemare, M.G., Graves, A., Riedmiller, M., Fidjeland, A.K., Ostrovski, G., Petersen, S., Beattle, C., Sadik, A., Antonoglou, I., King, H., Kumaran, D., Wierstra, D., Legg, S., Hassabis, D., Playing, A., With: Deep reinforcement learning for flappy bird (2015), \url{https://api.semanticscholar.org/CorpusID:2859465}
+
+\bibitem{s24061905}
+Dirgová~Luptáková, I., Kubovčík, M., Pospíchal, J.: Playing flappy bird based on motion recognition using a transformer model and lidar sensor. Sensors  \textbf{24}(6) (2024). \doi{10.3390/s24061905}, \url{https://www.mdpi.com/1424-8220/24/6/1905}
+
+\end{thebibliography}
