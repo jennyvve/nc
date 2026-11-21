@@ -17,4 +17,4 @@ if __name__ == "__main__":
 
     problem = GymProblem(use_lidar=use_lidar, n_lidar=n_lidar, pipe_gap=pipe_gap)
 
-    problem.show_human(xb)
+    problem.show_human(xb, gif_path="bla.gif")

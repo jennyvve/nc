@@ -86,5 +86,4 @@ class OptimizerDE(Optimizer):
     ) -> Tuple[Vec, float]:
         self.mutate(_xb)
         self.crossover()
-        print(self.population)
         return self.selection(_xb, _fb, _fitness_function)

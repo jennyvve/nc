@@ -83,6 +83,7 @@ class GymProblem:
 
         while True:
             action = np.argmax(self.M.T @ observation)
+
             observation, reward, terminated, truncated, _ = env.step(action)
 
             if record:

@@ -1,7 +1,7 @@
 % This is a paper template using the LLNCS macro package for Springer Computer Science proceedings;
 % Version 2.20 of 2017/10/04
 %
-\documentclass[runningheads]{llncs}
+\documentclass[runningheads, 12pt]{llncs}
 %
 % A lot of package loading
 \usepackage[pdftex]{graphicx}
@@ -21,6 +21,12 @@
 \usetikzlibrary{shapes,backgrounds,calc,arrows}
 \usepackage{xcolor, colortbl, dsfont}
 \usepackage{xspace,soul}
+\usepackage{amsmath}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\usepackage{graphicx}
+\usepackage{wrapfig}
+\graphicspath{ {./} }
+
 
 \begin{document}
 %
@@ -57,12 +63,44 @@
 
 \section{Introduction}
 
+\begin{wrapfigure}[19]{l}{0.25\textwidth}
+\caption{Image of the game falppy bird, showcasing a LIDAR system.}\label{wrap-fig:1}
+\includegraphics[width={0.25\textwidth}]{flappy.png}
+\end{wrapfigure} 
+
 Flappy Bird, a popular mobile game released in 2013, it is a 2d side scroller where the player can select from a binary pool of actions to make a bird fly through gaps between mario-esque pipes. Making the bird touch a pipe results in a loss. While simple, the player chooses whether to flap on not to flap, it can be difficult to achieve high scores. It requires constant focused timely input as to put the bird squarly inside the gaps. The difficulty of the game can be controlled by modifying the gap height between the pipes.  
 
-The game has historically been a playfield for algorithmic benchmarking and reinforced learning. As early as 2015, two years after the release of flappy bird, Kevin Chen wrote a short report which showcases a deeplearning approach using a convulution neural network which evaluates a Q-Learning variant.\cite{Chen2015DeepRL} In his approach the model derived the representation of the objects using raw pixel data combined with a reward system. 
-In the paper \cite{s24061905}
 
+The game has historically been a playfield for algorithmic benchmarking and reinforced learning. As early as 2015, two years after the release of flappy bird, Kevin Chen wrote a short report which showcases a deeplearning approach using a convulution neural network which evaluates a Q-Learning variant.\cite{Chen2015DeepRL} In his approach the model derived the representation of the objects using raw pixel data combined with a reward system. Another paper explored using a LIDAR system as input representation.\cite{s24061905}  This method outperformed related approaches significantly.
+
+
+In the pape
+
+
+\newpage
 \section{Problem Description}\label{sect:descr}
+Firstly we introduce the main optimization problem. Instead of inducing a direct selection of an action through the observations, we try to optimize for weight vectors for which the maximal inner product on a state induces an optimal action. Specifically, we look to find the weight vectors $(v_0, v_1) \in V^2$, $ V \subseteq \mathbb{R}^d$ for the state $s \in S \subseteq \mathbb{R}^d$ and action $A = \{0, 1\}$ with the function $f: V \times S \rightarrow \mathbb{R}$, defined as $f(v, s) = \langle v, s \rangle $. Such that the induced action $a_i \in A$, for state $s$, is: 
+\begin{equation}
+    a_i(v, s) = \argmax_{a \in A} f(v_a,s) 
+\end{equation}
+Note here that the dimension of the state space ($d$) is equivalent to the dimension of the weight vectors.
+
+We use a modified version of the game as the environment for the problem\cite{s24061905}. This environment implements flappy bird using the gymnasium library \cite{towers2024gymnasiumstandardinterfacereinforcement}. This environment directly endows a selection of state spaces, one, using a LIDAR system with a configurable amount of rays, the other, direct through the  features the player\footnote{Exactly, the twelve features: the player position, velocity, and rotation, for the three incoming pairs of pipes: the vertical position, for the three incoming bottom pipes: the horizontal position.}.  Furthermore, the difficulty of the problem is parameterized through the width of the gap between the pipes, this will be denoted with symbol $\Gamma$.
+
+
+\begin{equation}
+    v_{i+ 1} = \chi * (v_i + \mathcal{U}(0, \phi_1 )^d (x_p - x_i) + \mathcal{U}(0, \phi_1 2)^d  (x_b - x_i) )
+\end{equation}
+
+\begin{equation}
+    x_{i+ 1} = x_i + v_i
+\end{equation}
+
+How does the dimensionality of the landscape influence the compared perfomance between differential evolution and particle swarm optimization?
+- At what dimensionality of the state space of the flappy bird environment does differential evolution perform the best?
+- At what dimensionality of the state space of the flappy bird environment does particle swarm optimization perform the best?
+
+
 
 
 
