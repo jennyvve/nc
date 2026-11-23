@@ -85,11 +85,17 @@ Firstly we introduce the main optimization problem. Instead of inducing a direct
 \end{equation}
 Note here that the dimension of the state space ($d$) is equivalent to the dimension of the weight vectors.
 
-We use a modified version of the game as the environment for the problem\cite{s24061905}. This environment implements flappy bird using the gymnasium library \cite{towers2024gymnasiumstandardinterfacereinforcement}. This environment directly endows a selection of state spaces, one, using a LIDAR system with a configurable amount of rays, the other, direct through the  features the player\footnote{Exactly, the twelve features: the player position, velocity, and rotation, for the three incoming pairs of pipes: the vertical position, for the three incoming bottom pipes: the horizontal position.}.  Furthermore, the difficulty of the problem is parameterized through the width of the gap between the pipes, this will be denoted with symbol $\Gamma$.
-
+We use a modified version of the game as the environment for the problem\cite{s24061905}. This environment implements flappy bird using the gymnasium library \cite{towers2024gymnasiumstandardinterfacereinforcement}. This environment directly endows a selection of state spaces, one, using a LIDAR system with a configurable amount of rays, the other, direct through the  features the player\footnote{Exactly, the twelve features: the player position, velocity, and rotation, for the three incoming pairs of pipes: the vertical position, for the three incoming bottom pipes: the horizontal position.}. The fitness function, $f(w)$ with pair of weight vectors $w \in V^2$, produces the reward which is the sum of the following over simulation time:
+\begin{itemize}
+     \item $+0.1$: every frame the player stays alive.
+     \item $+1.0$: the player successfully passed a pipe.
+     \item $-1.0$: the player dies, which terminates the simulation.
+     \item $-0.5$: the top of the screen is touched by the player.
+\end{itemize}
+We optimize for the maximal fitness value, that is the maxima $w_m \in V^2$ for which $f(w_i) \leq f(w_m)$ for all $w_i \in V^2$. Furthermore, the difficulty of the problem is parameterized through the width of the gap between the pipes, this will be denoted with symbol $\Gamma$.
 
 \begin{equation}
-    v_{i+ 1} = \chi * (v_i + \mathcal{U}(0, \phi_1 )^d (x_p - x_i) + \mathcal{U}(0, \phi_1 2)^d  (x_b - x_i) )
+    v_{i+ 1} = \chi * (v_i + \mathcal{U}(0, \phi_1 )^d (x_p - x_i) + \mathcal{U}(0, \phi_2)^d  (x_b - x_i) )
 \end{equation}
 
 \begin{equation}
