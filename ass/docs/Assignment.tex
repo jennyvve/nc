@@ -79,7 +79,7 @@ In the pape
 
 \newpage
 \section{Problem Description}\label{sect:descr}
-Firstly we introduce the main optimization problem. Instead of inducing a direct selection of an action through the observations, we try to optimize for weight vectors for which the maximal inner product on a state induces an optimal action. Specifically, we look to find the weight vectors $(v_0, v_1) \in V^2$, $ V \subseteq \mathbb{R}^d$ for the state $s \in S \subseteq \mathbb{R}^d$ and action $A = \{0, 1\}$ with the function $h: V \times S \rightarrow \mathbb{R}$, defined as $h(v, s) = \langle v, s \rangle $. Such that the induced action $a_i \in A$, for state $s$, is: 
+Firstly we introduce the optimization problem related to this article. The intention is to achieve a highscore for a game of flappy bird. Instead of a machine learning approach, by inducing a direct selection of an action through the observations, we try to optimize for weight vectors for which the maximal inner product on a state induces an optimal action. Specifically, we look to find the weight vectors $(v_0, v_1) \in V^2$, $ V \subseteq \mathbb{R}^d$ for the state $s \in S \subseteq \mathbb{R}^d$ and action $A = \{0, 1\}$ with the function $h: V \times S \rightarrow \mathbb{R}$, defined as $h(v, s) = \langle v, s \rangle $. Such that the induced action $a_i \in A$, for state $s$, is: 
 \begin{equation}
     a_i(v, s) = \argmax_{a \in A} h(v_a,s) 
 \end{equation}
@@ -94,27 +94,68 @@ We use a modified version of the game as the environment for the problem\cite{s2
 \end{itemize}
 We optimize for the maximal fitness value, that is the maxima $w_m$ for which $f(w_i) \leq f(w_m)$ for all $w_i \in V^2$. Furthermore, the difficulty of the problem is parameterized through the width of the gap between the pipes, this will be denoted with symbol $\Gamma$.
 
-To find optima solutions in the landscape we implement the particle swarm optimization and differential evolution algorithms. We use a constriction coefficient for the particle swarm algorithm, which is shown to prevent explosion without explicitly limiting the velocity's of the particles\cite{clerc}. The algorithm is defined as such, with the constriction coefficient $\chi = \frac{2}{\phi - 2 + \sqrt(\phi^2 - 4\phi)}$ and $\phi = \phi_1 + \phi_2$, $x_b$ the position of the global best particle, and $x_p$ the position of the local best particle.
+To find optima solutions in the landscape we implement the a particle swarm optimization (PSO) and a differential evolution (DE) algorithm. We use a constriction coefficient for the PSO algorithm, which is shown to prevent explosion without explicitly limiting the velocity of the particles\cite{clerc}. We've chosen a this to simplify the configuration of the algorithm; it is not required to parameterize the boundaries of the velocity. The algorithm is defined as such, with the constriction coefficient $\chi = \frac{2}{\phi - 2 + \sqrt(\phi^2 - 4\phi)}$ and $\phi = \phi_1 + \phi_2$, $x_b$ the position of the global best particle, and $x_p$ the position of the local best particle.
 \begin{align*}
     v_{i + 1} &= \chi * (v_i + \mathcal{U}(0, \phi_1 )^d (x_p - x_i) + \mathcal{U}(0, \phi_2)^d  (x_b - x_i) ) & (\text{velocity update})\\
     x_{i + 1} &= x_{i} + v_{i + 1} & (\text{position update})\\
 \end{align*}
 
-Differential evolution is an evolution algorith implemented as:
+Differential evolution is an evolution algorithm with the steps implemented as below. With $F$ the scaling factor, $C_r$ the crossover rate, $o$ the orde or the amount of random distances aggregated. Furthermore, $p_k$ an random vector uniquely picked from the population, with $p_1$ either, depending on configuration, the current best candidate or also a random vector.
+\begin{align*}
+    m_{i} &= p_{1} + F * \sum_{k=1}^o (p_{k+1} - p_{k+2}) & (\text{mutation}) \\
+    m_{i,j} &= \begin{cases}
+       m_{i,j} & \mathcal{U}(0, 1) \leq C_r \text{ or } random_j = j \\
+       p_{i,j} & \text{Otherwise}
+    \end{cases} & (\text{crossover}) \\
+    p_{i} &= \begin{cases}
+       m_{i} & f(m_{i}) \geq f(p_{i}) \\
+       p_{i} & \text{Otherwise}
+    \end{cases} & (\text{selection}) \\
+\end{align*}
 
-\begin{equation}
-    x_{i+ 1} = x_i + F * \sum_{k=1}^o (x_)
-\end{equation}
+A feature of these algorithms is that the amount of fitness evaluations per iteration scales with the population size, since every individual fragment has to be evaluated per iteration. If we where to take a fixed budget then the population size directly influence the amount of iterations the algorithm executes. This creates a interesting balancing act, since, a lower population size creates more depth, which could result in faster convergence, whereas a higher population size is more superficial and is more explorative. In this arcticle we investigate this idea, more specifically: how does the population size influence the fixed-budget best-so-far fitness value within a DE and PSO algorithm? 
 
-How does the dimensionality of the landscape influence the compared perfomance between differential evolution and particle swarm optimization?
-- At what dimensionality of the state space of the flappy bird environment does differential evolution perform the best?
-- At what dimensionality of the state space of the flappy bird environment does particle swarm optimization perform the best?
+The performance of the algorithms is expected to be highly affected by the dimensionality of the problem. Performance on lower dimensional problems could permit smaller population sizes, because the fragments have to cover less space; for higher dimensional problems, vica versa. We futher investigate whether this reasoning is correct, formally: does the explorative nature of higher population sizes improve the best-so-far fitness value for higher dimensional, fixed-budget, problem solving using a DE and PSO algorithm. Notice here that we take a fixed-budget measure, meaning the same balancing concept as described in the leading research question should be reflected by the results. 
+
+The two algorithms in question have different iterative approaches to finding an optima. While both parameterize exploration and exploitation, it might be interesting to ask whether which of either algorithm has a higher sentivity towards their population size for a fixed-budget optima search. TODO
+
+\section{Experiments}
+The experimentation is divided into three parts, and we work from bottom to top. First we investigate the performance of the algorithms for different sets of parameters. Then, secondly, we use the information gained from this parameter search to gat
+
+\section{Results}
 
 
 
+\section{Impact of dimensionality}
+Search the litterature for at least one paper that investigates the impact of dimensionality on discrete or continuous optimisation. Minor students are encouraged to take the lead in writing this section. Summarize the paper, describe the application, and add any relevant literature to this section, be
+sure to answer at least the following questions about the paper:
+\begin{itemize}
+    \item What was the optimisation problem ?
+    \item How was the performance reported ?
+    \item What is the main research outcome of this study ?
+    \item Give your opinion on their approach. What would you have done differently ?
+    \item How would you improve or complete their work ?
+\end{itemize}
+
+\section{Conclusion}
+Write a \textbf{short} conclusion summarizing the most important findings of this assignment.
+
+\appendix
+\section{Appendix}
+\subsection{Submission, review and grading}\label{sec:submission}
+
+For this assignment, \textbf{you should submit the full report in this template}. Please be sure not to exceed the \textbf{limit of 8 pages} for this report, excluding references.
+
+Submission should be done on Brightspace, and should include your report in PDF format and your code as a Python file.  Make sure that the code is readable: clear variable names, comments, etc. 
+
+\bibliographystyle{splncs04}
+\bibliography{bibliography.bib}
+
+\end{document}
 
 
-\subsection{Flappy Bird}\label{sect:LL}
+
+%\subsection{Flappy Bird}\label{sect:LL}
 % In this problem, we are trying to find the best parameters to achieve the highest score % possible on the famous flappy bird game. In this modified version of the game by \cite% {s24061905} (built on top of the gymnasium library \cite% {towers2024gymnasiumstandardinterfacereinforcement}), at each simulation step, the game % returns the current state of the simulation $s$ and expects to receive an action $a$ to % take. To make this problem more or less challenging, the vertical distance between the % pipes can be adjsted using the \texttt{pipe\_gap} parameter of the problem generator. % Since it can have a large impact on the quality of the solutions found, make sure to % specify the simulation setup when reporting performance and explore various gap values.
 % 
 % \subsection{State vector}
@@ -149,38 +190,3 @@ How does the dimensionality of the landscape influence the compared perfomance b
 % Where $r_t (a_t, s_t)$ is the reward obtained at time $t$ given a state $s_t$ and an % action $a_t$ and $T$, the total number of simulation step.
 % 
 % In this section, you should describe the problem in your own words and formulate research % questions. The next sections of this report will detail how you aim to answer these % questions and discuss the results you obtained.
-
-
-
-\section{Experiments}
-Now that you have described the problem and created some research questions, you should explain how you aim to answer them using the three optimisers you have to implement. Don't forget to vary the parameters of the simulation and of the optimisers.
-
-\section{Results}
-In this section, you should present your results using clear figures and tables. Be sure to discuss the results in sufficient details (don't just repeat what is shown in the figure but try to highlight why you get these results or what we can learn from them).
-
-\section{Impact of dimensionality}
-Search the litterature for at least one paper that investigates the impact of dimensionality on discrete or continuous optimisation. Minor students are encouraged to take the lead in writing this section. Summarize the paper, describe the application, and add any relevant literature to this section, be
-sure to answer at least the following questions about the paper:
-\begin{itemize}
-    \item What was the optimisation problem ?
-    \item How was the performance reported ?
-    \item What is the main research outcome of this study ?
-    \item Give your opinion on their approach. What would you have done differently ?
-    \item How would you improve or complete their work ?
-\end{itemize}
-
-\section{Conclusion}
-Write a \textbf{short} conclusion summarizing the most important findings of this assignment.
-
-\appendix
-\section{Appendix}
-\subsection{Submission, review and grading}\label{sec:submission}
-
-For this assignment, \textbf{you should submit the full report in this template}. Please be sure not to exceed the \textbf{limit of 8 pages} for this report, excluding references.
-
-Submission should be done on Brightspace, and should include your report in PDF format and your code as a Python file.  Make sure that the code is readable: clear variable names, comments, etc. 
-
-\bibliographystyle{splncs04}
-\bibliography{bibliography.bib}
-
-\end{document}

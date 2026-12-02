@@ -1,15 +1,15 @@
 # Fdb version 4
-["bibtex Assignment"] 0 "Assignment.aux" "Assignment.bbl" "Assignment" 1795793572.09169 -1
+["bibtex Assignment"] 1796217755.75143 "Assignment.aux" "Assignment.bbl" "Assignment" 1796217758.14189 0
   "./bibliography.bib" 1795791481.73418 3288 869887ee64b3387e5df480cbf0a6e905 ""
   "/usr/share/texlive/texmf-dist/bibtex/bst/llncs/splncs04.bst" 1698954974 32146 aadf770ded437d161532035219ea6f45 ""
-  "Assignment.aux" 1795793571.82198 2392 44d2670d0ce1d46bff07de55f44fa636 "pdflatex"
+  "Assignment.aux" 1796217757.51721 2214 6fd3cd504fc97d1d1c9139e3843f62ae "pdflatex"
   (generated)
   "Assignment.bbl"
   "Assignment.blg"
   (rewritten before read)
-["pdflatex"] 1795793571.05553 "/home/jenny/School/2026-2027/nc/ass/docs/Assignment.tex" "Assignment.pdf" "Assignment" 1795793572.09182 0
+["pdflatex"] 1796217755.96184 "/home/jenny/School/2026-2027/nc/ass/docs/Assignment.tex" "Assignment.pdf" "Assignment" 1796217758.14209 0
   "/etc/texmf/web2c/texmf.cnf" 1789981313.95555 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/jenny/School/2026-2027/nc/ass/docs/Assignment.tex" 1795793570.89395 13597 2fd805cd8dd2f2deca77575dc52e02ac ""
+  "/home/jenny/School/2026-2027/nc/ass/docs/Assignment.tex" 1796217753.0651 15551 7ccba9e0334244806dff051aabef7924 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/adobe/palatino/pplb8r.tfm" 1136768653 2532 9ad73cf4dd2173a847f2a5f5608e0b9a ""
@@ -53,6 +53,7 @@
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/mathpazo/zplmr7t.tfm" 1136768653 1828 bb8add3bd19426549f9267c88b0cb8bd ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/mathpazo/zplmr7v.tfm" 1136768653 1012 955c4ca523d7827d33db91a33412b048 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/mathpazo/zplmr7y.tfm" 1136768653 1316 b4037e9c09961a72f8476628774e1ec1 ""
+  "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb" 1248133631 30251 6afa5cb1d0204815a708a080681d4674 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb" 1248133631 35752 024fb6c41858982481f6968b5fc26508 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb" 1248133631 32569 5e5ddc8df908dea60932f3c484a54c0d ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt9.pfb" 1248133631 29078 718ea4567ceff944262b0f5b0800e1d9 ""
@@ -274,10 +275,10 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1741904018 41538 c016915c1d51223b6dbbfe27341748a8 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1789981987 5467255 9a64d1b40e0b893fc5588ecce9d8accf ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1789982068 3347834 f18ffda5a7d771d94c403e2319118372 ""
-  "Assignment.aux" 1795793571.82198 2392 44d2670d0ce1d46bff07de55f44fa636 "pdflatex"
-  "Assignment.bbl" 1795791603.6251 1488 ee10d081b8aa1111d4f73294b7e7587f "bibtex Assignment"
-  "Assignment.out" 1795793571.82198 192 da5e755ac1066a2c5c088d774c0b8ae7 "pdflatex"
-  "Assignment.tex" 1795793570.89395 13597 2fd805cd8dd2f2deca77575dc52e02ac ""
+  "Assignment.aux" 1796217757.51721 2214 6fd3cd504fc97d1d1c9139e3843f62ae "pdflatex"
+  "Assignment.bbl" 1796217755.94917 1488 ee10d081b8aa1111d4f73294b7e7587f "bibtex Assignment"
+  "Assignment.out" 1796217757.51721 192 da5e755ac1066a2c5c088d774c0b8ae7 "pdflatex"
+  "Assignment.tex" 1796217753.0651 15551 7ccba9e0334244806dff051aabef7924 ""
   "flappy.png" 1795185141.7244 46248 ac2a779952e3bca5081785e4b9bcf558 ""
   (generated)
   "Assignment.aux"
