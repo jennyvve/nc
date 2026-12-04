@@ -15,9 +15,13 @@ from textwrap import wrap
 from multiprocessing import Pool
 
 from matplotlib.pyplot import subplots
+from matplotlib.colors import to_rgba
 
 
-from numpy import linspace
+from numpy import mean
+from numpy import min
+from numpy import min
+from numpy import sqrt
 
 
 class Tester:
@@ -38,7 +42,7 @@ class Tester:
     def _run_configuration(_iterations, _factory, kwargs):
         results = []
 
-        for _ in range(_iterations):
+        for i in range(_iterations):
             producer = _factory(**kwargs)
             _, fb, fitness_evals, fitness_over_time = producer.optimize()
             results.append(
@@ -49,7 +53,7 @@ class Tester:
                 }
             )
             print(
-                f"{_factory.__name__}: fb: {fb}, evals: {fitness_evals}, pg: {kwargs['pipe_gap']}, nl: {kwargs['n_lidar']}, ps: {kwargs['population_size']}."
+                f"{i}: {_factory.__name__}: fb: {fb}, evals: {fitness_evals}, pg: {kwargs['pipe_gap']}, nl: {kwargs['n_lidar']}, ps: {kwargs['population_size']}."
             )
         return results
 
@@ -152,52 +156,97 @@ class Tester:
 
             for config in data:
                 population_size = config["kwargs"]["population_size"]
+                feature_str = ""
                 if features:
-                    label = (
-                        config["id"]
-                        + "."
-                        + ".".join(
-                            [
-                                f"{f}={config['kwargs'][f]}"
-                                for f in features
-                                if f in config["kwargs"]
-                            ]
-                        )
+                    feature_str = "." + ".".join(
+                        [
+                            f"{f}={config['kwargs'][f]}"
+                            for f in features
+                            if f in config["kwargs"]
+                        ]
                     )
-                else:
-                    label = config["id"]
+                if feature_str == ".":
+                    feature_str = ""
+                label = config["id"]
                 if label not in dict_values:
                     dict_values[label] = {}
-                if population_size not in dict_values[label]:
-                    dict_values[label][population_size] = []
+                if feature_str not in dict_values[label]:
+                    dict_values[label][feature_str] = {}
+                if population_size not in dict_values[label][feature_str]:
+                    dict_values[label][feature_str][population_size] = []
 
-                dict_values[label][population_size] += [
+                dict_values[label][feature_str][population_size] += [
                     result["fb"] for result in config["results"]
                 ]
 
-        dict_values = {
-            k1: [(k2, sum(v2) / len(v2)) for k2, v2 in v1.items()]
+        dict_values_avg = {
+            k1: {
+                k2: [
+                    [k3 for k3, _ in v2.items()],
+                    [mean(v3) for _, v3 in v2.items()],
+                ]
+                for k2, v2 in v1.items()
+            }
             for k1, v1 in dict_values.items()
         }
 
-        main_keys = {k.split(".")[0] for k in dict_values.keys()}
-        main_keys = {k: e for e, k in enumerate(main_keys)}
+        metric = {}
+        for algo, features in dict_values_avg.items():
+            for feature, points in features.items():
+                if algo not in metric:
+                    metric[algo] = {}
+                for population_size, fitness_value in zip(*points):
+                    if 0 not in metric[algo]:
+                        metric[algo][0] = []
+                    if population_size not in metric[algo]:
+                        metric[algo][population_size] = []
+                    metric[algo][population_size].append(fitness_value)
+                    metric[algo][0].append(fitness_value)
 
-        styles = [(".", "--"), ("*", "-")]
+        metric = {
+            algo: {
+                population_size: (mean(values), min(values), max(values), values)
+                for population_size, values in population_sizes.items()
+            }
+            for algo, population_sizes in metric.items()
+        }
 
-        fig, ax = subplots()
-        for key, values in dict_values.items():
-            mk = key.split(".")[0]
-            style = styles[main_keys[mk]]
-            ax.plot(*zip(*values), label=key, marker=style[0], linestyle=style[1])
+        print("algo;population_size;min;mean;max;stddef")
+        for algo, population_sizes in metric.items():
+            for population_size, (
+                smean,
+                smin,
+                smax,
+                values,
+            ) in population_sizes.items():
+                stddef = sqrt(
+                    sum([(v - smean) ** 2 for v in values]) / (len(values) - 1)
+                )
+                print(
+                    f"{algo};{population_size};{smin:.2f};{smean:.2f};{smax:.2f};{stddef:.2f}"
+                )
+
+        main_keys = {k: e for e, k in enumerate(dict_values.keys())}
+
+        styles = [("*", "-"), (".", "--"), ("v", "-.")]
 
         population_sizes = sorted(
             [
-                population_size
-                for values in dict_values.values()
-                for population_size, a in values
+                x
+                for values in dict_values_avg.values()
+                for p in values.values()
+                for x in p[0]
             ]
         )
+
+        fig, ax = subplots()
+        for key, feature, values in [
+            (key, feature, values)
+            for key, f in dict_values_avg.items()
+            for feature, values in f.items()
+        ]:
+            style = styles[main_keys[key]]
+            ax.plot(*values, label=key + feature, marker=style[0], linestyle=style[1])
 
         ax.set_xlabel("population size")
         ax.set_title("\n".join(wrap(title)))
@@ -225,6 +274,43 @@ class Tester:
             )
             labels.append(label)
             values.append(v)
+
+        ax.boxplot(values, vert=False)
+
+        ax.set_xlabel("best fitness")
+        ax.set_title(title)
+        ax.set_yticks(range(1, len(labels) + 1))
+        ax.set_yticklabels(labels)
+        ax.grid(linestyle="--", linewidth=0.5)
+        ax.legend()
+        fig.tight_layout()
+        return fig, ax
+
+    @staticmethod
+    def plot_box(title: str, features: List[str], paths: List[str]):
+        fig, ax = subplots()
+        dict_values = {}
+        for path in paths:
+            with open(path, "r", encoding="utf-8") as f:
+                data = load(f)
+
+            for config in data:
+                if features:
+                    label = (
+                        config["id"]
+                        + "."
+                        + ".".join(
+                            [f"{f}={config['kwargs'][f]}" for f in features if f != ""]
+                        )
+                    )
+                else:
+                    label = config["id"]
+                if label not in dict_values:
+                    dict_values[label] = []
+                dict_values[label] += [result["fb"] for result in config["results"]]
+
+        labels = [key for key in dict_values.keys()]
+        values = [value for value in dict_values.values()]
 
         ax.boxplot(values, vert=False)
 

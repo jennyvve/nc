@@ -12,12 +12,10 @@ class OptimizerProducer(object):
         _optimizer: Optimizer,
         _fitness_function: FitnessCallable,
         _eval_budget: int,
-        _termination_criteria: int,
     ):
         self.optimizer = _optimizer
         self.fitness_function = _fitness_function
         self.eval_budget = _eval_budget
-        self.termination_criteria = _termination_criteria
 
     def optimize(self) -> Tuple[Vec, float, int, List]:
 
@@ -31,7 +29,7 @@ class OptimizerProducer(object):
             fitness_evals += 1
             return self.fitness_function(*args, **kwargs)
 
-        while fitness_evals < self.eval_budget and fb < self.termination_criteria:
+        while fitness_evals < self.eval_budget:
             xb, fb = self.optimizer.get_best(xb, fb, fitness_function_wrapper)
             plt_fitness_data.append((fitness_evals, fb))
 

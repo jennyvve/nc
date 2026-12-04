@@ -34,7 +34,6 @@ def factory_producer_pso(
         optimizer,
         problem.show_machine,
         eval_budget,
-        termination_criteria,
     )
 
 
@@ -69,5 +68,4 @@ def factory_producer_de(
         optimizer,
         problem.show_machine,
         eval_budget,
-        termination_criteria,
     )
