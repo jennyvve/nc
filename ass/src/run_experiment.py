@@ -1,6 +1,6 @@
-from implement import factory_producer_de
-from implement import factory_producer_pso
-from implement import Tester
+from experiment import factory_producer_de
+from experiment import factory_producer_pso
+from experiment import Tester
 
 DEFAULT_EVAL_BUDGET = 1024
 DEFAULT_TERMINATION_CRITERIA = 1000
