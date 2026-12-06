@@ -1,0 +1,13 @@
+.venv
+__pycache__
+
+
+ass/docs/Assignment.aux
+ass/docs/Assignment.bbl
+ass/docs/Assignment.blg
+ass/docs/Assignment.fdb_latexmk
+ass/docs/Assignment.fls
+ass/docs/Assignment.log
+ass/docs/Assignment.out
+ass/docs/Assignment.pdf
+ass/docs/Assignment.synctex.gz

@@ -8,6 +8,3 @@ Package experiment contains the experiment environment such as the problem imple
 The scripts folder contains some scripts to visualize the data:
 Example: $ python3 plot_fitness_over_population.py -t "" -f "use_best" "orde" -p logs/sensitivity/de_use_best_true/*.json logs/sensitivity/de_use_best_false/*.json
 
-
-
-
