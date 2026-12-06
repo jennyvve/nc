@@ -1,7 +1,7 @@
 % This is a paper template using the LLNCS macro package for Springer Computer Science proceedings;
 % Version 2.20 of 2017/10/04
 %
-\documentclass[runningheads, 12pt]{llncs}
+\documentclass[runningheads, 11pt]{llncs}
 %
 % A lot of package loading
 \usepackage[pdftex]{graphicx}
@@ -26,11 +26,24 @@
 \usepackage{graphicx}
 \usepackage{wrapfig}
 \graphicspath{ {./} }
+\usepackage{subcaption}
+\makeatletter
+\setlength\arraycolsep{5\p@}
+\setlength\tabcolsep{6\p@}
+\setlength\arrayrulewidth{.4\p@}
+\setlength\doublerulesep{2\p@}
+\makeatother
+
+
+
+
+
+
 
 
 \begin{document}
 %
-\title{NaCo 26/27 assignment report}
+\title{Population size and its effect on fixed-evaluation-budget optima searches using DE and PSO algorithms.}
 
 \author{Jenny Vermeltfoort s3787494}
 %
@@ -42,151 +55,259 @@
 %
 
 \begin{abstract}
-
+   Flappy Bird is a popular 2D side scroller where the player has to fly through a gap between two pipes. The goal is to survive as long as possible. The game has historically been used as a playfield for algorithmic benchmarking. In this report we investigate the behaviour of two algorithms, Differential Evolution, and a constricted Particle Swarm Optimization, within this environment. The algorithms search for a set of weights for a controller which derives an action from the state of the game. The environment we introduce uses a LIDAR system to observe the state of the game from the perspective of the player. We observe a feature of these algorithms is that the population size directly influences the amount of iterations an algorithm runs in a fixed-budget search. The leading idea of this report is that this creates a balancing act, higher population sizes decrease the depth, whereas a lower population size quickens convergence. We conclude that PSO prefers a more diverse population because the restriction on its velocity causes it to converge quicker compared to a DE algorithm; which prefers lower population sizes, since it naturally wants to be more explorative. Furthermore, the algorithms have configurable parameters which influence the behaviour on the search space. We further observe that the constricted PSO algorithm is less sensitive to its parameters compared to the DE algorithm.
 \end{abstract}
-% This document contains the instructions and the format for the report required for % submission of the practical assignment for the course Natural Computing. 
-% \end{abstract}
-% 
-% \section{Introduction}
-% This document serves as a \textit{description of the practical assignment} for the course % Natural Computing in the academic year 2026/2027.
-% In this assignment, you will work with Random Search (RS), Differential Evolution (DE) and % Particle Swarm Optimisation (PSO) for continuous black blox optimisation.
-% 
-% You will be asked to provide the following:
-% \begin{itemize}
-%     \item An implementation of RS as a baseline optimiser on the Flappy Bird problem (see % section \ref{sect:descr}).
-%     \item An implementation of DE and PSO to find working solutions, and an experimental % setup to invesigate different solution dimensionality and problem difficulty (see % section \ref{sect:descr}).
-% \end{itemize}
-% 
-% To help structure your report, we provide a \textit{brief report outline} in this % document. \textbf{Please complete the following sections with your own results, % explanations and conclusions. Do not forget to update the abstract and this introduction.} % Alongside this document in \texttt{prolem.py}, you will find an implementation of the % flappy bird problem with an example on how to sample and visualise a candidate solution.
-% 
-% In this section: introduce what the paper is about and provide a background to any % relevant literature (using proper citations, e.g. ~\cite% {towers2024gymnasiumstandardinterfacereinforcement}).
+
 
 \section{Introduction}
-
-\begin{wrapfigure}[19]{l}{0.25\textwidth}
-\caption{Image of the game falppy bird, showcasing a LIDAR system.}\label{wrap-fig:1}
+\begin{wrapfigure}[19]{r}{0.25\textwidth}
 \includegraphics[width={0.25\textwidth}]{flappy.png}
-\end{wrapfigure} 
-
-Flappy Bird, a popular mobile game released in 2013, it is a 2d side scroller where the player can select from a binary pool of actions to make a bird fly through gaps between mario-esque pipes. Making the bird touch a pipe results in a loss. While simple, the player chooses whether to flap on not to flap, it can be difficult to achieve high scores. It requires constant focused timely input as to put the bird squarly inside the gaps. The difficulty of the game can be controlled by modifying the gap height between the pipes.  
-
-
-The game has historically been a playfield for algorithmic benchmarking and reinforced learning. As early as 2015, two years after the release of flappy bird, Kevin Chen wrote a short report which showcases a deeplearning approach using a convulution neural network which evaluates a Q-Learning variant.\cite{Chen2015DeepRL} In his approach the model derived the representation of the objects using raw pixel data combined with a reward system. Another paper explored using a LIDAR system as input representation.\cite{s24061905}  This method outperformed related approaches significantly.
+\caption{Image of the game flappy bird, showcasing a LIDAR system.}\label{wrap-fig:1}
+\end{wrapfigure}
 
 
-In the pape
+Flappy Bird, a popular mobile game released in 2013, it is a 2D side scroller where the player can select from a binary pool of actions to make a bird fly through gaps between mario-esque pipes. Making the bird touch a pipe results in a loss. While simple, the player chooses whether to flap on or not to flap, it can be difficult to achieve high scores. It requires constant focused timely input as to put the bird squarely inside the gaps. The difficulty of the game can be controlled by modifying the gap height between the pipes.
 
 
-\newpage
+
+
+The game has historically been a playfield for algorithmic benchmarking and reinforced learning. As early as 2015, two years after the release of flappy bird, Kevin Chen wrote a short report which showcases a deep learning approach using a convolution neural network which evaluates a Q-Learning variant.\cite{Chen2015DeepRL} In his approach the model derived the representation of the objects using raw pixel data combined with a reward system. Another paper explored using a LIDAR system as input representation.\cite{s24061905}  This method outperformed related approaches significantly.
+
+
+
+
 \section{Problem Description}\label{sect:descr}
-Firstly we introduce the optimization problem related to this article. The intention is to achieve a highscore for a game of flappy bird. Instead of a machine learning approach, by inducing a direct selection of an action through the observations, we try to optimize for weight vectors for which the maximal inner product on a state induces an optimal action. Specifically, we look to find the weight vectors $(v_0, v_1) \in V^2$, $ V \subseteq \mathbb{R}^d$ for the state $s \in S \subseteq \mathbb{R}^d$ and action $A = \{0, 1\}$ with the function $h: V \times S \rightarrow \mathbb{R}$, defined as $h(v, s) = \langle v, s \rangle $. Such that the induced action $a_i \in A$, for state $s$, is: 
+Firstly we introduce the optimization problem related to this article. The intention is to achieve a high score for a game of flappy bird. Instead of a machine learning approach, by inducing a direct selection of an action through the observations, we try to optimize for weight vectors for which the maximal inner product on a state induces an optimal action. Specifically, we look to find the weight vectors $(v_0, v_1) \in V^2$, $ V \subseteq \mathbb{R}^d$ for the state $s \in S \subseteq \mathbb{R}^d$ and action $A = \{0, 1\}$ with the function $h: V \times S \rightarrow \mathbb{R}$, defined as $h(v, s) = \langle v, s \rangle $. Such that the induced action $a_i \in A$, for state $s$, is:
 \begin{equation}
-    a_i(v, s) = \argmax_{a \in A} h(v_a,s) 
+ a_i(v, s) = \argmax_{a \in A} h(v_a,s)
 \end{equation}
 Note here that the dimension of the state space ($d$) is equivalent to the dimension of the weight vectors.
 
-We use a modified version of the game as the environment for the problem\cite{s24061905}. This environment implements flappy bird using the gymnasium library \cite{towers2024gymnasiumstandardinterfacereinforcement}. This environment directly endows a selection of state spaces, one, using a LIDAR system with a configurable amount of rays, the other, direct through the  features the player\footnote{Exactly, the twelve features: the player position, velocity, and rotation, for the three incoming pairs of pipes: the vertical position, for the three incoming bottom pipes: the horizontal position.}. The fitness function $f: V^2 \to \mathbb{R}$, produces the reward which is the sum over time of the following:
+
+We use a modified version of the game as the environment for the problem\cite{s24061905}. This environment implements flappy bird using the gymnasium library \cite{towers2024gymnasiumstandardinterfacereinforcement}. This environment directly endows a selection of state spaces, one of which is used in this research using a LIDAR system with a configurable amount of rays, denoted $N$. Notice that the dimensionality of the problem is $2N$, since we optimize for $V^2$.  The fitness function $f: V^2 \to \mathbb{R}$, produces the reward which is the sum over time of the following:
 \begin{itemize}
-     \item $+0.1$: every frame the player stays alive.
-     \item $+1.0$: the player successfully passed a pipe.
-     \item $-1.0$: the player dies, which terminates the simulation.
-     \item $-0.5$: the top of the screen is touched by the player.
+  \item $+0.1$: every frame the player stays alive.
+  \item $+1.0$: the player successfully passed a pipe.
+  \item $-1.0$: the player dies, which terminates the simulation.
+  \item $-0.5$: the top of the screen is touched by the player.
 \end{itemize}
-We optimize for the maximal fitness value, that is the maxima $w_m$ for which $f(w_i) \leq f(w_m)$ for all $w_i \in V^2$. Furthermore, the difficulty of the problem is parameterized through the width of the gap between the pipes, this will be denoted with symbol $\Gamma$.
+We optimize for the maximal fitness value, that is the maxima $w_m$ for which $f(w_i) \leq f(w_m)$ for all $w_i \in V^2$. Furthermore, the difficulty of the problem is parameterized through the width of the gap between the pipes.
 
-To find optima solutions in the landscape we implement the a particle swarm optimization (PSO) and a differential evolution (DE) algorithm. We use a constriction coefficient for the PSO algorithm, which is shown to prevent explosion without explicitly limiting the velocity of the particles\cite{clerc}. We've chosen a this to simplify the configuration of the algorithm; it is not required to parameterize the boundaries of the velocity. The algorithm is defined as such, with the constriction coefficient $\chi = \frac{2}{\phi - 2 + \sqrt(\phi^2 - 4\phi)}$ and $\phi = \phi_1 + \phi_2$, $x_b$ the position of the global best particle, and $x_p$ the position of the local best particle.
+
+To find optimal solutions in the landscape we implement a particle swarm optimization (PSO) and a differential evolution (DE) algorithm. We use a constriction coefficient for the PSO algorithm, which is shown to prevent explosion without explicitly limiting the velocity of the particles\cite{clerc}. We've chosen this to simplify the configuration of the algorithm; it is not required to parameterize the boundaries of the velocity. The algorithm is defined as such, with the constriction coefficient $\chi = \frac{2}{\phi - 2 + \sqrt{\phi^2 - 4\phi}}$ and $\phi = \phi_1 + \phi_2$, $x_b$ the position of the global best particle, and $x_p$ the position of the local best particle.
 \begin{align*}
-    v_{i + 1} &= \chi * (v_i + \mathcal{U}(0, \phi_1 )^d (x_p - x_i) + \mathcal{U}(0, \phi_2)^d  (x_b - x_i) ) & (\text{velocity update})\\
-    x_{i + 1} &= x_{i} + v_{i + 1} & (\text{position update})\\
+ v_{i + 1} &= \chi * (v_i + \mathcal{U}(0, \phi_1 )^d (x_p - x_i) + \mathcal{U}(0, \phi_2)^d  (x_b - x_i) ) & (\text{velocity update})\\
+ x_{i + 1} &= x_{i} + v_{i + 1} & (\text{position update})\\
 \end{align*}
 
-Differential evolution is an evolution algorithm with the steps implemented as below. With $F$ the scaling factor, $C_r$ the crossover rate, $o$ the orde or the amount of random distances aggregated. Furthermore, $p_k$ an random vector uniquely picked from the population, with $p_1$ either, depending on configuration, the current best candidate or also a random vector.
+Differential evolution is an evolutionary algorithm with the steps implemented as below. With a dithering applied to $F_{lower},F_{upper}$ the scaling factor, $C_r$ the crossover rate, $o$ the orde or the amount of random distances aggregated. Furthermore, $p_k$ an random vector uniquely picked from the population, with $p_1$ either, depending on configuration, the current best candidate or also a random vector.
 \begin{align*}
-    m_{i} &= p_{1} + F * \sum_{k=1}^o (p_{k+1} - p_{k+2}) & (\text{mutation}) \\
-    m_{i,j} &= \begin{cases}
-       m_{i,j} & \mathcal{U}(0, 1) \leq C_r \text{ or } random_j = j \\
-       p_{i,j} & \text{Otherwise}
-    \end{cases} & (\text{crossover}) \\
-    p_{i} &= \begin{cases}
-       m_{i} & f(m_{i}) \geq f(p_{i}) \\
-       p_{i} & \text{Otherwise}
-    \end{cases} & (\text{selection}) \\
+ m_{i} &= p_{1} + \mathcal{U}(F_{lower}, F_{upper}) * \sum_{k=1}^o (p_{k+1} - p_{k+2}) & (\text{mutation}) \\
+ m_{i,j} &= \begin{cases}
+    m_{i,j} & \mathcal{U}(0, 1) \leq C_r \text{ or } random_j = j \\
+    p_{i,j} & \text{Otherwise}
+ \end{cases} & (\text{crossover}) \\
+ p_{i} &= \begin{cases}
+    m_{i} & f(m_{i}) \geq f(p_{i}) \\
+    p_{i} & \text{Otherwise}
+ \end{cases} & (\text{selection}) \\
 \end{align*}
 
-A feature of these algorithms is that the amount of fitness evaluations per iteration scales with the population size, since every individual fragment has to be evaluated per iteration. If we where to take a fixed budget then the population size directly influence the amount of iterations the algorithm executes. This creates a interesting balancing act, since, a lower population size creates more depth, which could result in faster convergence, whereas a higher population size is more superficial and is more explorative. In this arcticle we investigate this idea, more specifically: how does the population size influence the fixed-budget best-so-far fitness value within a DE and PSO algorithm? 
+A feature of these algorithms is that the amount of fitness evaluations per iteration scales with the population size, since every individual fragment has to be evaluated per iteration. If we were to take a fixed budget then the population size directly influences the amount of iterations the algorithm executes. This creates an interesting balancing act, since a lower population size creates more depth, which could result in faster convergence, whereas a higher population size is more superficial and is more explorative. In this article we investigate this idea, more specifically: how does the population size influence the fixed-budget best-so-far fitness value within a DE and PSO algorithm?
 
-The performance of the algorithms is expected to be highly affected by the dimensionality of the problem. Performance on lower dimensional problems could permit smaller population sizes, because the fragments have to cover less space; for higher dimensional problems, vica versa. We futher investigate whether this reasoning is correct, formally: does the explorative nature of higher population sizes improve the best-so-far fitness value for higher dimensional, fixed-budget, problem solving using a DE and PSO algorithm. Notice here that we take a fixed-budget measure, meaning the same balancing concept as described in the leading research question should be reflected by the results. 
+The two algorithms in question have different iterative approaches to finding an optima. While both parameterize exploration and exploitation, it is interesting to ask whether either algorithm has a higher sensitivity towards their parameters for a fixed-budget optima search.
 
-The two algorithms in question have different iterative approaches to finding an optima. While both parameterize exploration and exploitation, it might be interesting to ask whether which of either algorithm has a higher sentivity towards their population size for a fixed-budget optima search. TODO
+The performance of the algorithms is expected to be highly affected by the dimensionality of the problem. Performance on lower dimensional problems could permit smaller population sizes, because the fragments have to cover less space; for higher dimensional problems, vice versa. We further investigate whether this reasoning is correct, formally: does the explorative nature of higher population sizes improve the best-so-far fitness value for higher dimensional, fixed-budget, problem solving using DE and PSO. Notice here that we take a fixed-budget measure, meaning the same balancing concept as described in the leading research question should be reflected by the results.
 
-\section{Experiments}
-The experimentation is divided into three parts, and we work from bottom to top. First we investigate the performance of the algorithms for different sets of parameters. Then, secondly, we use the information gained from this parameter search to gat
+\section{Experiments and results}
+We answer the questions using two experiments. For the tests we use a test environment with a variation of population sizes and problem dimensions. This variation will help the results depict a typical case. To answer how sensitive an algorithm is to its parameters, we compare the standard deviation of best-so-far fitness values on a fixed-budget evaluation between configurations of the individual algorithms.
 
-\section{Results}
+The difficulty of the problem changes the landscape, thus to identify the typical behaviour of the algorithms we experiment on a multitude of different pipe-gap environments. By analyzing the best-so-far fitness value per population size and different problem dimensions we can describe how the population size influences
+convergence and optima exploration.
+
+
+\subsection{Sensitivity}
+\label{sec:sensitivity}
+The results are for population sizes, 32, 64, 128, and 256; and, with $N$: 15, 30, 45, 90, and 180. These test and algorithm configurations ran 30 test rounds each with a fixed-budget set to 512 evaluations per round, the pipe-gap set to 110. The termination limit is set to a fitness value of $1000$, this was however never reached.  The following algorithm configurations were tried:
+\begin{itemize}
+ \item PSO with $phi_1, phi_2 \in \{(1.3, 2.8), (2.05, 2.05), (2.8, 1.3)\}$. These parameter pairs were chosen to represent exploitation, mid-way, and exploration respectively.
+ \item DE with $C_r = 0.7$,$F_{lower}=0.5, F_{higher}=0.8$, $use\_best \in \{True, False\}$, and $orde \in \{1,2,3\}$. The parameter $use\_best$ should produce a more exploitive algorithm when set to true, and a higher $orde$ degree should be more explorative. We chose static values for $C_r$ and the dithered scaling factors due to computational limitations, furthermore the dithered scaling factors generally had insignificant effect on the performance, see app. \ref{app:descale}. We chose a $C_r$ of 0.7 because its generally a popular practical choice.
+\end{itemize}
+
+In fig. \ref{fig:compare} we have a visual of the sensitivity of the algorithms to their parameters, with DE having the widest spread for each population size; see the computed standard deviations in tab. \ref{tab:fitness-comparison}. Individually the $use\_best$ parameter is the most influential parameter in this problem, having a standard deviation of 25.52\%, 23.95\%, 16.28\%, and 6.64\% for 32, 64, 128, and 256 population sizes respectively, see app. \ref{tab:de-fitness-use-best}. A reason for these results is that the mutated offspring is not directed towards a common optima and thus has an increasingly wider spread search space. For a fixed-budget approach exploitation results in higher best-so-far fitness values.
+
+The parameters of PSO have much less influence on the performance of the algorithm. The restriction set on the velocity prevents the cluster from exploding over the search space, and this in turn allows a more targeted, exploitative, convergence towards an optima.
+
+\begin{table}[ht]
+\centering
+ \begin{tabular}{crrrr  rrrr}
+     \toprule
+     & \multicolumn{4}{c}{DE} & \multicolumn{4}{c}{PSO} \\
+     \cmidrule(lr){2-5} \cmidrule(lr){6-9}
+     Population size & Min & Mean & Max & $\sigma$
+                     & Min & Mean & Max & $\sigma$ \\
+     \midrule
+     32  & 16.10 & 36.32 & 66.89 & 22.04 & 56.13 & 61.57 & 68.76 & 6.49 \\
+     64  & 13.82 & 32.71 & 56.58 & 19.00 & 68.88 & 69.74 & 70.63 & 0.87 \\
+     128 & 14.57 & 27.57 & 51.93 & 14.52 & 55.65 & 57.49 & 58.86 & 1.65 \\
+     256 & 13.18 & 19.62 & 25.45 & 5.35  & 27.58 & 32.98 & 35.74 & 4.67 \\
+     \bottomrule
+ \end{tabular}
+ \caption{Best-so-far fitness statistics for DE and PSO. The metric is computed between the configuration versions of the algorithms per population size, with $\sigma$ the standard deviation, see fig. \ref{fig:compare}. }
+\label{tab:fitness-comparison}
+\end{table}
+\FloatBarrier
+
+
+
+
+\begin{figure}[ht]
+ \centering
+ \begin{minipage}{0.48\textwidth}
+     \centering
+     \includegraphics[width=\textwidth]{img/de_use_best_orde.png}
+     \caption{Results for DE for a variation of $use\_best$ and $orde$.}
+     \label{fig:de-lidar}
+ \end{minipage}
+ \hfill
+ \begin{minipage}{0.48\textwidth}
+     \centering
+     \includegraphics[width=\textwidth]{img/pso_phi.png}
+     \caption{Results for PSO for a variation of $phi_i$.}
+     \label{fig:pso-phi}
+ \end{minipage}
+ \caption{Average best-so-far fitness value per population size for each configuration of the algorithm. The average is aggregated over all previously mentioned problem dimensions. The combined line shows the average over all configurations. }
+ \label{fig:compare}
+\end{figure}
+\FloatBarrier
+
+
+\subsection{Population size}
+The results in sec. \ref{sec:sensitivity} have hinted towards parameters that perform best for this problem. In this experiment we use the same configuration as sec. \ref{sec:sensitivity} with the following changes:
+\begin{itemize}
+ \item DE uses the best member in combination with one pair of random vectors to compute the mutation,
+ \item the PSO algorithm is set to be exploitative with $phi_1 = 1.3$ and $phi_2 = 2.8$,
+ \item the fixed-budget set to 2048 evaluations,
+ \item population sizes 16, 32, 64, and 128. Since it was noticed in fig. \ref{fig:compare} that a population size of 256 did not perform well, it requires a higher fixed-evaluation-budget,
+ \item different pipe gaps set to 100, 110, and 120. See fig.\ref{fig:gap_pop}, we can see the influence of the pipe-gap parameter on the difficulty of the problem.
+\end{itemize}
+
+\begin{figure}[h]
+ \centering
+ \includegraphics[width={0.48\textwidth}]{img/gap_pop.png}
+ \caption{Median best-so-far fitness value for fixed-budget test runs, depicting a DE and PSO algorithm for various pipe gaps and for various population sizes.}
+ \label{fig:gap_pop}
+\end{figure}
+\FloatBarrier
+
+What we observe in fig. \ref{fig:gap_pop} and fig. \ref{fig:dim} is that DE generally has a downward slope as the population size increases, whereas PSO has an increasing slope.
+The balancing act which was presented in the problem description therefore has a different impact on each individual algorithm. For a fixed-budget search DE prefers a reduced diversity in the population and PSO performs better with a higher population size.
+
+This is an interesting result, since we expect that a lower population size constitute a faster convergence; especially for a fixed-evaluation-budget optima search. PSO deviates from intuition. A likely cause for this phenomenon is that since the population size is small and the velocity is constricted there is an almost immediate convergence to a sub-optimal basin. In the DE algorithm there is more room for the mutations to search a wider range, in a similar vein as observed in sec. \ref{sec:sensitivity}.
+
+
+The dimensionality of the problem, seen in fig. \ref{fig:dim}, does have an impact on the performance of the algorithms. Yet it is noticeable that its hard to conclude anything from these graphs. What we can conclude that the population size does uniquely and significantly influence the performance of the algorithms on a variate of problem dimension. For example for DE at a population size of 16, at the number of lidars set to 135 the best-so-far fitness value is 1.4 times the combined mean. Whereas at a population size of 32, the best-so-far fitness value is at $\frac{3}{4}$ of the combined mean.
+
+
+
+
+\begin{figure}[ht]
+ \centering
+ \begin{minipage}{0.48\textwidth}
+     \centering
+     \includegraphics[width=\textwidth]{img/de_dim.png}
+     \caption{Results for DE for a variation of $use\_best$ and $orde$.}
+     \label{fig:de-lidar}
+ \end{minipage}
+ \hfill
+ \begin{minipage}{0.48\textwidth}
+     \centering
+     \includegraphics[width=\textwidth]{img/pso_dim.png}
+     \caption{Results for PSO for a variation of $phi_i$.}
+     \label{fig:pso-phi}
+ \end{minipage}
+ \caption{Median best-so-far fitness value per population size for different problem dimensions. This is an aggregate of all the test configurations described in the beginning of the subsection. }
+ \label{fig:dim}
+\end{figure}
+\FloatBarrier
+
 
 
 
 \section{Impact of dimensionality}
-Search the litterature for at least one paper that investigates the impact of dimensionality on discrete or continuous optimisation. Minor students are encouraged to take the lead in writing this section. Summarize the paper, describe the application, and add any relevant literature to this section, be
-sure to answer at least the following questions about the paper:
-\begin{itemize}
-    \item What was the optimisation problem ?
-    \item How was the performance reported ?
-    \item What is the main research outcome of this study ?
-    \item Give your opinion on their approach. What would you have done differently ?
-    \item How would you improve or complete their work ?
-\end{itemize}
+I am leaving this out, no time unfortunately.
+
 
 \section{Conclusion}
-Write a \textbf{short} conclusion summarizing the most important findings of this assignment.
+The constricted PSO algorithm is easier to configure, since it has less sensitivity towards its parameters, however as a side-effect the algorithm becomes harder to tune towards a specific problem. The constricted coefficient has an interplay with the population size in the sense that bounding the velocities to prevent explosion requires a more diverse initial population; otherwise the algorithm converges too quickly and loses its ability to explore more promising optima. Interestingly, DE has the inverse of this feature, in the sense that it inherently likes to explore, and converges slower. DE thus benefits from a less diverse population making an exploding cluster less probable.
+
+
+
+
+Furthermore DE is quite sensitive towards its parameters. Especially the choice of using a best member for the mutation of the offspring has a significant impact on its performance.
+
+
 
 \appendix
 \section{Appendix}
-\subsection{Submission, review and grading}\label{sec:submission}
 
-For this assignment, \textbf{you should submit the full report in this template}. Please be sure not to exceed the \textbf{limit of 8 pages} for this report, excluding references.
+\subsection{Sensitivity: DE $use\_best$}
+The same test configuration as described in \ref{sec:sensitivity}
+\label{tab:de-fitness-use-best}
+\begin{figure}[h]
+ \centering
+ \caption{Best-so-far fitness value for fixed-budget test runs, depicting a DE algorithm separated by the $use\_best$ parameter.}
+ \includegraphics[width={0.5\textwidth}]{img/de_use_best.png}
+\end{figure}
+\FloatBarrier
 
-Submission should be done on Brightspace, and should include your report in PDF format and your code as a Python file.  Make sure that the code is readable: clear variable names, comments, etc. 
+\begin{table}[ht]
+\centering
+\caption{Average best-so-far fitness value per population size for the $use\_best$ parameter for DE. The average is aggregated over all previously mentioned problem dimensions. The combined line shows the average over all configurations. }
+\begin{tabular}{crrrr}
+ \toprule
+ Population size & Min & Mean & Max & Std. dev. \\
+ \midrule
+ 32  & 18.28 & 36.32 & 54.36 & 25.52 \\
+ 64  & 15.77 & 32.71 & 49.65 & 23.95 \\
+ 128 & 16.06 & 27.57 & 39.09 & 16.28 \\
+ 256 & 14.92 & 19.62 & 24.31 & 6.64  \\
+ \bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\subsection{DE: Scaling Factor}
+
+
+\label{app:descale}
+     
+Test configuration as below:
+\begin{verbatim}
+    "termination_criteria": 1000,
+    "eval_budget": 4096,
+    "pipe_gap": 100,
+    "n_lidar": 15,
+    "population_size": 128,
+    "bounds": [
+        -1.0,
+        1.0
+    ],
+    "cross_over_rate": 0.7,
+    "orde": 2,
+    "use_best": true
+\end{verbatim}
+
+
+\begin{figure}[h]
+ \centering
+ \caption{Best-so-far fitness value for fixed-budget test runs, depicting a DE algorithm separated by the scaling factor.}
+ \includegraphics[width={0.5\textwidth}]{img/de_scaling_factor_compare.png}
+\end{figure}
+\FloatBarrier
+
 
 \bibliographystyle{splncs04}
 \bibliography{bibliography.bib}
 
 \end{document}
-
-
-
-%\subsection{Flappy Bird}\label{sect:LL}
-% In this problem, we are trying to find the best parameters to achieve the highest score % possible on the famous flappy bird game. In this modified version of the game by \cite% {s24061905} (built on top of the gymnasium library \cite% {towers2024gymnasiumstandardinterfacereinforcement}), at each simulation step, the game % returns the current state of the simulation $s$ and expects to receive an action $a$ to % take. To make this problem more or less challenging, the vertical distance between the % pipes can be adjsted using the \texttt{pipe\_gap} parameter of the problem generator. % Since it can have a large impact on the quality of the solutions found, make sure to % specify the simulation setup when reporting performance and explore various gap values.
-% 
-% \subsection{State vector}
-% In this modified version of the game, at each simulation step, the simulator returns a % state $s$ vector that describes the current state of the simulation. There are two options % for this state:
-% \begin{itemize}
-%     \item \textbf{Option 1: Descriptive features of the simulation}. In this setup, we % obtain, at each step, a vector of 12 features describing properties such as: player's % vertical velocity, player's vertical position, next pipe's horizontal location, ... % The default setup of the problem class uses this state reading technique.
-%     \item \textbf{Option 2: Lidar measurements}. With this configuration, the bird emits % 180 lidar in front of it and reads their distance to the nearest obstacle. The number % of lidar readings used can be specified. To use this state reading technique, you can % pass \texttt{use\_liar=True} to the problem class and specify the number of lidars % with \texttt{n\_lidar=12} for example.
-% \end{itemize}
-% 
-% \subsection{Weight matrix $x$}
-% Since the generation of the obstacles (pipes) is stochastic, we are not trying to learn % the best sequence of action to avoid crashing. Instead, solutions are searched for over a % space of all possible real values of weights of a controller. This controller maps the % state of the bird (either simulation features or lidar measurements) to an action (either % idle $0$ or flap $1$). In other words, you are learning a weight matrix $x$ that changes % how the controller $c$ maps the state $s$ to an action $a$:
-% 
-% \[
-% a=c(s) \quad \text{where } c(s)=\text{argmax}(x ^\top s), \quad a \in \{0, 1\}
-% \]
-% 
-% The dimensionality of $x$ directly depends on the size of the state vector $s$: % $x\in\mathbb{R}^{|s|\times2}$. Therefore, in \textbf{Option 1}, we are searching for a % vector of $12*2=24$ values. In \textbf{Option 2}, it directly depends on the number of % lidar measurements used. The size of $x$ is called the dimensionality of the problem and % is a property that greatly affects its difficulty. You should, in your experiments vary % the size of the state vector and observe how the number of observations and dimensionality % of the problem affect the quality of solutions found.
-% 
-% \subsection{Objective value}
-% In this problem, at each simulation step, a reward measure is computed:
-% \begin{itemize}
-%     \item $+0.1$: every frame it stays alive
-%     \item $+1.0$: successfully passing a pipe
-%     \item $-1.0$: dies (also terminates the simulation)
-%     \item $-0.5$: touch the top of the screen
-% \end{itemize}
-% 
-% The fitness of a weight matrix $x$ is the sum of all the rewards obtained during the % simulation. Since our objective is to go as far as possible, the optimisation task can be % formalised as:
-% \[
-% \max_{x\in\mathbb{R}^{|s|\times2}}\sum_{t=0}^Tr_t(a_t,s_t)\quad \text{where }a_t=\text% {argmax}(x ^\top s)
-% \]
-% Where $r_t (a_t, s_t)$ is the reward obtained at time $t$ given a state $s_t$ and an % action $a_t$ and $T$, the total number of simulation step.
-% 
-% In this section, you should describe the problem in your own words and formulate research % questions. The next sections of this report will detail how you aim to answer these % questions and discuss the results you obtained.

@@ -16,12 +16,18 @@ from multiprocessing import Pool
 
 from matplotlib.pyplot import subplots
 from matplotlib.colors import to_rgba
+from matplotlib import rc
 
 
 from numpy import mean
+from numpy import median
 from numpy import min
 from numpy import min
 from numpy import sqrt
+
+font = {"family": "monospace", "weight": "normal", "size": 14}
+
+rc("font", **font)
 
 
 class Tester:
@@ -170,20 +176,28 @@ class Tester:
                 label = config["id"]
                 if label not in dict_values:
                     dict_values[label] = {}
+                if "" not in dict_values[label]:
+                    dict_values[label][""] = {}
                 if feature_str not in dict_values[label]:
                     dict_values[label][feature_str] = {}
                 if population_size not in dict_values[label][feature_str]:
                     dict_values[label][feature_str][population_size] = []
+                if population_size not in dict_values[label][""]:
+                    dict_values[label][""][population_size] = []
 
                 dict_values[label][feature_str][population_size] += [
                     result["fb"] for result in config["results"]
                 ]
+                if feature_str:
+                    dict_values[label][""][population_size] += [
+                        result["fb"] for result in config["results"]
+                    ]
 
         dict_values_avg = {
             k1: {
                 k2: [
                     [k3 for k3, _ in v2.items()],
-                    [mean(v3) for _, v3 in v2.items()],
+                    [median(v3) for _, v3 in v2.items()],
                 ]
                 for k2, v2 in v1.items()
             }
@@ -246,14 +260,37 @@ class Tester:
             for feature, values in f.items()
         ]:
             style = styles[main_keys[key]]
-            ax.plot(*values, label=key + feature, marker=style[0], linestyle=style[1])
+            if feature == "":
+                feature = ".combined"
+                ax.plot(
+                    *values,
+                    label=key + feature,
+                    marker="v",
+                    linestyle="-.",
+                    color="red",
+                    alpha=0.4,
+                )
+            else:
+                ax.plot(
+                    *values, label=key + feature, marker=style[0], linestyle=style[1]
+                )
 
         ax.set_xlabel("population size")
         ax.set_title("\n".join(wrap(title)))
-        ax.set_ylabel("average best-so-far fitness")
+        ax.set_ylabel("mean best-so-far fitness")
         ax.set_xticks(population_sizes)
         ax.grid(linestyle="--", linewidth=0.5)
-        ax.legend()
+        box = ax.get_position()
+
+        # ax.axhline(y=160, color="grey", alpha=0.7, linestyle="--")
+        ax.set_position([box.x0, box.y0, box.width * 0.8, box.height])
+        ax.legend(
+            bbox_to_anchor=(1, 0.5),
+            loc="center left",
+            ncol=1,
+            fancybox=True,
+            shadow=True,
+        )
         fig.tight_layout()
         return fig, ax
 
